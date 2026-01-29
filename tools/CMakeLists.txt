@@ -170,6 +170,10 @@ if(JPEGXL_ENABLE_TOOLS)
   target_link_libraries(jxltran jxl jxl_tool)
   list(APPEND TOOL_BINARIES jxltran)
 
+  add_executable(gsplat2jxl gsplat2jxl.cc)
+  target_link_libraries(gsplat2jxl jxl_extras-internal jxl_tool jxl_threads)
+  list(APPEND TOOL_BINARIES gsplat2jxl)
+
   if(NOT SANITIZER STREQUAL "none")
     # Linking a C test binary with the C++ JPEG XL implementation when using
     # address sanitizer is not well supported by clang 9, so force using clang++

@@ -154,6 +154,8 @@ set(JPEGXL_INTERNAL_DEC_SOURCES
   jxl/dec_ans.h
   jxl/dec_bit_reader.cc
   jxl/dec_bit_reader.h
+  jxl/dots.cc
+  jxl/dots.h
   jxl/dec_cache.cc
   jxl/dec_cache.h
   jxl/dec_context_map.cc
@@ -267,6 +269,8 @@ set(JPEGXL_INTERNAL_DEC_SOURCES
   jxl/render_pipeline/stage_gaborish.h
   jxl/render_pipeline/stage_noise.cc
   jxl/render_pipeline/stage_noise.h
+  jxl/render_pipeline/stage_dots.cc
+  jxl/render_pipeline/stage_dots.h
   jxl/render_pipeline/stage_patches.cc
   jxl/render_pipeline/stage_patches.h
   jxl/render_pipeline/stage_splines.cc
@@ -335,6 +339,8 @@ set(JPEGXL_INTERNAL_ENC_SOURCES
   jxl/enc_dot_dictionary.h
   jxl/enc_entropy_coder.cc
   jxl/enc_entropy_coder.h
+  jxl/enc_dots.cc
+  jxl/enc_dots.h
   jxl/enc_external_image.cc
   jxl/enc_external_image.h
   jxl/enc_fast_lossless.cc

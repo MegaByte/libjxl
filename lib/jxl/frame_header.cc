@@ -463,6 +463,7 @@ std::string FrameHeader::DebugString() const {
   }
     TEST_FLAG(Noise);
     TEST_FLAG(Patches);
+    TEST_FLAG(Dots);
     TEST_FLAG(Splines);
     TEST_FLAG(UseDcFrame);
     TEST_FLAG(SkipAdaptiveDCSmoothing);

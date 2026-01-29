@@ -25,6 +25,8 @@ const char* LayerName(LayerType layer) {
       return "Splines";
     case LayerType::Noise:
       return "Noise";
+    case LayerType::Dots:
+      return "Dots";
     case LayerType::Quant:
       return "Quantizer";
     case LayerType::ModularTree:

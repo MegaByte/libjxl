@@ -44,6 +44,7 @@
 #include "lib/jxl/enc_adaptive_quantization.h"
 #include "lib/jxl/enc_cache.h"
 #include "lib/jxl/enc_chroma_from_luma.h"
+#include "lib/jxl/enc_dot_dictionary.h"
 #include "lib/jxl/enc_gaborish.h"
 #include "lib/jxl/enc_modular.h"
 #include "lib/jxl/enc_noise.h"
@@ -1054,7 +1055,30 @@ Status LossyFrameHeuristics(const FrameHeader& frame_header,
     image_features.splines.SubtractFrom(opsin);
   }
 
-  // Find and subtract patches/dots.
+  // Find and subtract dots.
+  if (cparams.custom_dots.HasAny()) {
+    image_features.dots = cparams.custom_dots;
+    JXL_RETURN_IF_ERROR(image_features.dots.InitializeDrawCache(
+        opsin->xsize(), opsin->ysize()));
+    image_features.dots.SubtractFrom(opsin);
+  }
+  if (!streaming_mode && !cparams.custom_dots.HasAny() &&
+      ApplyOverride(
+          cparams.dots,
+          cparams.speed_tier <= SpeedTier::kSquirrel &&
+              cparams.butteraugli_distance >= kMinButteraugliForDots &&
+              !cparams.disable_perceptual_optimizations)) {
+    Rect full_rect(0, 0, shared.frame_dim.xsize, shared.frame_dim.ysize);
+    JXL_ASSIGN_OR_RETURN(std::vector<Dot> detected_dots,
+                         FindDotDictionary(cparams, *opsin, full_rect,
+                                           shared.cmap.base(), pool));
+    image_features.dots.SetDots(std::move(detected_dots));
+    JXL_RETURN_IF_ERROR(image_features.dots.InitializeDrawCache(
+        opsin->xsize(), opsin->ysize()));
+    image_features.dots.SubtractFrom(opsin);
+  }
+
+  // Find and subtract patches.
   if (!streaming_mode &&
       ApplyOverride(cparams.patches,
                     cparams.speed_tier <= SpeedTier::kSquirrel)) {

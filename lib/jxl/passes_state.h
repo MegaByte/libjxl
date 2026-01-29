@@ -20,6 +20,7 @@
 #include "lib/jxl/chroma_from_luma.h"
 #include "lib/jxl/coeff_order_fwd.h"
 #include "lib/jxl/dec_patch_dictionary.h"
+#include "lib/jxl/dots.h"
 #include "lib/jxl/frame_dimensions.h"
 #include "lib/jxl/frame_header.h"
 #include "lib/jxl/image.h"
@@ -40,6 +41,7 @@ struct ImageFeatures {
       : patches(memory_manager_) {}
   NoiseParams noise_params;
   PatchDictionary patches;
+  DotDictionary dots;
   Splines splines;
 };
 

@@ -23,6 +23,7 @@ enum class LayerType : uint8_t {
   Dictionary,
   Splines,
   Noise,
+  Dots,
   Quant,
   ModularTree,
   ModularGlobal,

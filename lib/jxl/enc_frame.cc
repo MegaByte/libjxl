@@ -49,6 +49,7 @@
 #include "lib/jxl/enc_chroma_from_luma.h"
 #include "lib/jxl/enc_coeff_order.h"
 #include "lib/jxl/enc_context_map.h"
+#include "lib/jxl/enc_dots.h"
 #include "lib/jxl/enc_entropy_coder.h"
 #include "lib/jxl/enc_external_image.h"
 #include "lib/jxl/enc_fields.h"
@@ -1338,6 +1339,11 @@ Status EncodeGroups(const FrameHeader& frame_header,
                                         get_output(0), LayerType::Splines,
                                         HistogramParams(), aux_out));
     }
+    if (frame_header.flags & FrameHeader::kDots) {
+      JXL_RETURN_IF_ERROR(EncodeDots(shared.image_features.dots, get_output(0),
+                                     LayerType::Dots, HistogramParams(),
+                                     aux_out));
+    }
     if (frame_header.flags & FrameHeader::kNoise) {
       JXL_RETURN_IF_ERROR(EncodeNoise(shared.image_features.noise_params,
                                       get_output(0), LayerType::Noise,
@@ -1672,6 +1678,8 @@ Status ComputeEncodingData(
                                     FrameHeader::kPatches);
     mutable_frame_header.UpdateFlag(shared.image_features.splines.HasAny(),
                                     FrameHeader::kSplines);
+    mutable_frame_header.UpdateFlag(shared.image_features.dots.HasAny(),
+                                    FrameHeader::kDots);
   }
 
   JXL_RETURN_IF_ERROR(EncodeGroups(frame_header, &enc_state, &enc_modular, pool,

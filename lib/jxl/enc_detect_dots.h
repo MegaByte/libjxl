@@ -15,8 +15,7 @@
 #include "lib/jxl/base/data_parallel.h"
 #include "lib/jxl/base/rect.h"
 #include "lib/jxl/base/status.h"
-#include "lib/jxl/enc_patch_dictionary.h"
-#include "lib/jxl/image.h"
+#include "lib/jxl/dots.h"
 
 namespace jxl {
 
@@ -58,7 +57,7 @@ struct EllipseQuantParams {
 };
 
 // Detects dots in XYB image.
-StatusOr<std::vector<PatchInfo>> DetectGaussianEllipses(
+StatusOr<std::vector<Dot>> DetectGaussianEllipses(
     const Image3F& opsin, const Rect& rect, const GaussianDetectParams& params,
     const EllipseQuantParams& qParams, ThreadPool* pool);
 

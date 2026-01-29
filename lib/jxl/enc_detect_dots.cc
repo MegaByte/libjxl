@@ -98,14 +98,7 @@ HWY_EXPORT(SumOfSquareDifferences);  // Local function
 const int kEllipseWindowSize = 5;
 
 namespace {
-struct GaussianEllipse {
-  double x;                         // position in x
-  double y;                         // position in y
-  double sigma_x;                   // scale in x
-  double sigma_y;                   // scale in y
-  double angle;                     // ellipse rotation in radians
-  std::array<double, 3> intensity;  // intensity in each channel
-
+struct GaussianEllipse : public Dot {
   // The following variables do not need to be encoded
   double l2_loss;  // error after the Gaussian was fit
   double l1_loss;
@@ -550,11 +543,11 @@ StatusOr<GaussianEllipse> FitGaussian(const ConnectedComponent& cc,
 
 }  // namespace
 
-StatusOr<std::vector<PatchInfo>> DetectGaussianEllipses(
+StatusOr<std::vector<Dot>> DetectGaussianEllipses(
     const Image3F& opsin, const Rect& rect, const GaussianDetectParams& params,
     const EllipseQuantParams& qParams, ThreadPool* pool) {
   JxlMemoryManager* memory_manager = opsin.memory_manager();
-  std::vector<PatchInfo> dots;
+  std::vector<Dot> dots;
   JXL_ASSIGN_OR_RETURN(
       Image3F smooth,
       Image3F::Create(memory_manager, opsin.xsize(), opsin.ysize()));
@@ -595,23 +588,14 @@ StatusOr<std::vector<PatchInfo>> DetectGaussianEllipses(
         ellipse.custom_loss < params.maxCustomLoss &&
         intensitySq > (params.minIntensity * params.minIntensity) &&
         sqDistMeanMode < params.maxDistMeanMode * params.maxDistMeanMode) {
-      size_t x0 = cc.bounds.x0();
-      size_t y0 = cc.bounds.y0();
-      dots.emplace_back();
-      dots.back().second.emplace_back(static_cast<uint32_t>(x0),
-                                      static_cast<uint32_t>(y0));
-      QuantizedPatch& patch = dots.back().first;
-      patch.xsize = cc.bounds.xsize();
-      patch.ysize = cc.bounds.ysize();
-      for (size_t y = 0; y < patch.ysize; y++) {
-        for (size_t x = 0; x < patch.xsize; x++) {
-          for (size_t c = 0; c < 3; c++) {
-            patch.fpixels[c][y * patch.xsize + x] =
-                rect.ConstPlaneRow(opsin, c, y0 + y)[x0 + x] -
-                rect.ConstPlaneRow(smooth, c, y0 + y)[x0 + x];
-          }
-        }
-      }
+      Dot dot;
+      dot.x = ellipse.x;
+      dot.y = ellipse.y;
+      dot.sigma_x = ellipse.sigma_x;
+      dot.sigma_y = ellipse.sigma_y;
+      dot.angle = ellipse.angle;
+      dot.intensity = ellipse.intensity;
+      dots.push_back(dot);
     }
   }
   return dots;

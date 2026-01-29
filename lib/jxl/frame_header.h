@@ -340,7 +340,10 @@ struct FrameHeader : public Fields {
     // Overlay patches.
     kPatches = 2,
 
-    // 4, 8 = reserved for future sometimes-off
+    // Overlay dots.
+    kDots = 4,
+
+    // 8 = reserved for future sometimes-off
 
     // Overlay splines.
     kSplines = 16,

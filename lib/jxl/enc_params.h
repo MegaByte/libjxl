@@ -16,6 +16,7 @@
 
 #include "lib/jxl/base/override.h"
 #include "lib/jxl/common.h"
+#include "lib/jxl/dots.h"
 #include "lib/jxl/enc_progressive_split.h"
 #include "lib/jxl/frame_dimensions.h"
 #include "lib/jxl/frame_header.h"
@@ -181,6 +182,8 @@ struct CompressParams {
   // If not empty, these custom splines will be used instead of the computed
   // ones. Used in jxl_from_tee tool.
   Splines custom_splines;
+  // If not empty, these custom dots will be used instead of the computed ones.
+  DotDictionary custom_dots;
   // If not null, overrides progressive mode settings. Used in decode_test.
   const ProgressiveMode* custom_progressive_mode = nullptr;
 

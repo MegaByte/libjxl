@@ -31,6 +31,7 @@
 #include "lib/jxl/render_pipeline/stage_blending.h"
 #include "lib/jxl/render_pipeline/stage_chroma_upsampling.h"
 #include "lib/jxl/render_pipeline/stage_cms.h"
+#include "lib/jxl/render_pipeline/stage_dots.h"
 #include "lib/jxl/render_pipeline/stage_epf.h"
 #include "lib/jxl/render_pipeline/stage_from_linear.h"
 #include "lib/jxl/render_pipeline/stage_gaborish.h"
@@ -191,6 +192,10 @@ Status PassesDecoderState::PreparePipeline(const FrameHeader& frame_header,
     JXL_RETURN_IF_ERROR(builder.AddStage(GetPatchesStage(
         &shared->image_features.patches,
         &frame_header.nonserialized_metadata->m.extra_channel_info)));
+  }
+  if ((frame_header.flags & FrameHeader::kDots) != 0) {
+    JXL_RETURN_IF_ERROR(
+        builder.AddStage(GetDotsStage(&shared->image_features.dots)));
   }
   if ((frame_header.flags & FrameHeader::kSplines) != 0) {
     JXL_RETURN_IF_ERROR(

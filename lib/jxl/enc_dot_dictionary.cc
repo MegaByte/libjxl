@@ -15,6 +15,7 @@
 #include "lib/jxl/base/rect.h"
 #include "lib/jxl/base/status.h"
 #include "lib/jxl/chroma_from_luma.h"
+#include "lib/jxl/dots.h"
 #include "lib/jxl/enc_detect_dots.h"
 #include "lib/jxl/enc_params.h"
 #include "lib/jxl/enc_patch_dictionary.h"
@@ -23,21 +24,8 @@
 namespace jxl {
 
 // Private implementation of Dictionary Encode/Decode
-namespace {
 
-/* Quantization constants for Ellipse dots */
-const size_t kEllipsePosQ = 2;        // Quantization level for the position
-const double kEllipseMinSigma = 0.1;  // Minimum sigma value
-const double kEllipseMaxSigma = 3.1;  // Maximum Sigma value
-const size_t kEllipseSigmaQ = 16;     // Number of quantization levels for sigma
-const size_t kEllipseAngleQ = 8;      // Quantization level for the angle
-// TODO(user): fix these values.
-const std::array<double, 3> kEllipseMinIntensity{{-0.05, 0.0, -0.5}};
-const std::array<double, 3> kEllipseMaxIntensity{{0.05, 1.0, 0.4}};
-const std::array<size_t, 3> kEllipseIntensityQ{{10, 36, 10}};
-}  // namespace
-
-StatusOr<std::vector<PatchInfo>> FindDotDictionary(
+StatusOr<std::vector<Dot>> FindDotDictionary(
     const CompressParams& cparams, const Image3F& opsin, const Rect& rect,
     const ColorCorrelation& color_correlation, ThreadPool* pool) {
   if (ApplyOverride(cparams.dots,
@@ -70,7 +58,7 @@ StatusOr<std::vector<PatchInfo>> FindDotDictionary(
 
     return DetectGaussianEllipses(opsin, rect, ellipse_params, qParams, pool);
   }
-  std::vector<PatchInfo> nothing;
+  std::vector<Dot> nothing;
   return nothing;
 }
 }  // namespace jxl

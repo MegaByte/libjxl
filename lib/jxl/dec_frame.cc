@@ -286,6 +286,11 @@ Status FrameDecoder::ProcessDCGlobal(BitReader* br) {
   } else {
     shared.image_features.patches.Clear();
   }
+  if (frame_header_.flags & FrameHeader::kDots) {
+    JXL_RETURN_IF_ERROR(shared.image_features.dots.Decode(memory_manager, br));
+  } else {
+    shared.image_features.dots.Clear();
+  }
   shared.image_features.splines.Clear();
   if (frame_header_.flags & FrameHeader::kSplines) {
     JXL_RETURN_IF_ERROR(shared.image_features.splines.Decode(
@@ -305,6 +310,10 @@ Status FrameDecoder::ProcessDCGlobal(BitReader* br) {
     JXL_RETURN_IF_ERROR(shared.image_features.splines.InitializeDrawCache(
         frame_dim_.xsize_upsampled, frame_dim_.ysize_upsampled,
         dec_state_->shared->cmap.base()));
+  }
+  if (frame_header_.flags & FrameHeader::kDots) {
+    JXL_RETURN_IF_ERROR(shared.image_features.dots.InitializeDrawCache(
+        frame_dim_.xsize_upsampled, frame_dim_.ysize_upsampled));
   }
   Status dec_status = modular_frame_decoder_.DecodeGlobalInfo(
       br, frame_header_, /*allow_truncated_group=*/false);
